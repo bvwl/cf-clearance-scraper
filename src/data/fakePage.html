@@ -20,6 +20,7 @@
             turnstile.render('.turnstile', {
                 // <site-key> 会在 solveTurnstile.min.js 中被请求体里的 siteKey 替换。
                 sitekey: '<site-key>',
+                /*<extra-options>*/
                 callback: function (token) {
                     // Puppeteer 侧通过等待这个隐藏 input 出现来判断 token 已生成。
                     var c = document.createElement('input');

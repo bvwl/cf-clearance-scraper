@@ -88,6 +88,30 @@ app.post('/cf-clearance-scraper', async (req, res) => {
     res.status(result.code ?? 500).send(result)
 })
 
+// 新增接口：直接生成 Turnstile token（可选 action）。
+// 与 POST /cf-clearance-scraper 的 mode=turnstile-min 等价，只是省去 mode 字段，
+// 并支持 action（站点按 action 校验 token 时必须传，如 Seasons 签到的 "checkin"）。
+// 请求体：{ url, siteKey, action?, proxy?, cookies?, headers?, authToken? }
+app.post('/turnstile', async (req, res) => {
+    const data = { ...req.body, mode: 'turnstile-min' }
+    const check = reqValidate(data)
+    if (check !== true) return res.status(400).json({ code: 400, message: '请求参数不合法', schema: check })
+    if (authToken && data.authToken !== authToken) return res.status(401).json({ code: 401, message: '认证失败' })
+    if (global.browserLength >= global.browserLimit) return res.status(429).json({ code: 429, message: '请求过多，请稍后再试' })
+    if (process.env.SKIP_LAUNCH != 'true' && !global.browser) return res.status(500).json({ code: 500, message: '浏览器尚未准备好，请稍后重试' })
+
+    global.browserLength++
+    let result = { code: 500 }
+    try {
+        result = await solveTurnstileMin(data)
+            .then(r => ({ ...r, code: 200 }))
+            .catch(err => ({ code: 500, message: errorMessage(err) }))
+    } finally {
+        global.browserLength--
+    }
+    res.status(result.code ?? 500).send(result)
+})
+
 app.use((req, res) => { res.status(404).json({ code: 404, message: '接口不存在' }) })
 
 if (process.env.NODE_ENV == 'development') module.exports = app

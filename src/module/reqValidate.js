@@ -77,6 +77,12 @@ const schema = {
         // turnstile-min 模式需要显式传入站点的 siteKey。
         "siteKey": {
             "type": "string"
+        },
+        // 可选：Turnstile widget 的 action（如 "checkin"）。站点若按 action 校验 token，
+        // 渲染时必须带同一个 action，否则服务端会返回 verification_failed。
+        "action": {
+            "type": "string",
+            "maxLength": 128
         }
     },
     "required": ["mode", "url"],

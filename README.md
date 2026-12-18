@@ -254,6 +254,32 @@ fetch('http://localhost:3000/cf-clearance-scraper', {
     .catch(console.log);
 ```
 
+### 新接口：`POST /turnstile`（支持 `action`）
+
+如果目标站点渲染 Turnstile 时指定了 `action`（例如 Seasons Protocol 签到用的是 `action: "checkin"`），
+token 必须由带同一 `action` 的 widget 生成，否则服务端校验会返回 `verification_failed`。
+新接口省去了 `mode` 字段，并支持可选的 `action`：
+
+```js
+fetch('http://localhost:3000/turnstile', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        url: 'https://os.seasonsprotocol.com/',
+        siteKey: '0x4AAAAAAG0pXjVBxARmvM4d',
+        action: 'checkin'
+    })
+})
+    .then(res => res.json())
+    .then(console.log)
+    .catch(console.log);
+```
+
+返回 `{ "code": 200, "token": "1...." }`。原有的 `POST /cf-clearance-scraper` 的 `turnstile-min` 模式
+也支持可选的 `action` 字段，不传时行为与之前完全一致。
+
 ## 创建 Turnstile Token：完整页面加载模式
 
 `turnstile-max` 模式会用真实浏览器完整访问传入的 `url`，然后在页面中等待 Turnstile 返回 token。它更接近真实访问流程，但资源消耗也更高。
