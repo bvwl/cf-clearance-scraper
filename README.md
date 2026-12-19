@@ -280,6 +280,27 @@ fetch('http://localhost:3000/turnstile', {
 返回 `{ "code": 200, "token": "1...." }`。原有的 `POST /cf-clearance-scraper` 的 `turnstile-min` 模式
 也支持可选的 `action` 字段，不传时行为与之前完全一致。
 
+可选 `proxyUrl`（比 `proxy` 更适合带账号密码的 SOCKS5）：
+
+```js
+fetch('http://localhost:3000/turnstile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        url: 'https://os.seasonsprotocol.com/',
+        siteKey: '0x4AAAAAAG0pXjVBxARmvM4d',
+        action: 'checkin',
+        proxyUrl: 'socks5h://user:pass@host:1000'
+    })
+})
+```
+
+服务端会为这个任务在 `127.0.0.1` 起一个临时 HTTP→SOCKS5 中继（`src/module/localSocksRelay.js`）
+再让浏览器用该中继访问，任务结束即关闭。仅支持 `socks5://` / `socks5h://`。
+
+另外，最小模式在等待 token 期间会每 1.2 秒自动点击 Turnstile 的交互式复选框（虚拟机 IP 被
+Cloudflare 升级为交互挑战时也能通过）。
+
 ## 创建 Turnstile Token：完整页面加载模式
 
 `turnstile-max` 模式会用真实浏览器完整访问传入的 `url`，然后在页面中等待 Turnstile 返回 token。它更接近真实访问流程，但资源消耗也更高。

@@ -78,6 +78,10 @@ const schema = {
         "siteKey": {
             "type": "string"
         },
+        // 可选：完整代理 URL（如 socks5h://user:pass@host:port），服务端会起一个本地中继给浏览器用
+        "proxyUrl": {
+            "type": "string"
+        },
         // 可选：Turnstile widget 的 action（如 "checkin"）。站点若按 action 校验 token，
         // 渲染时必须带同一个 action，否则服务端会返回 verification_failed。
         "action": {
